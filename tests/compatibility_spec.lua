@@ -27,8 +27,8 @@ do
     local old_activate = old.Activate
     env.GridConstructionController = old
     env.HexGetNearestCenter = function(pt) return pt end
-    for _, file in ipairs({ "fp_version", "fp_config", "fp_debug", "fp_state",
-        "fp_validation", "fp_construction_rules", "fp_lifecycle", "FlexiblePassages" }) do
+    for _, file in ipairs({ "fp_version", "fp_config", "fp_debug", "fp_localization", "fp_state",
+        "fp_validation", "fp_construction_rules", "fp_options", "fp_lifecycle", "FlexiblePassages" }) do
         load(env, file)
     end
     expect(old.Activate == old_activate, "passages do not patch classes during code load")
@@ -70,6 +70,69 @@ do
     expect(f.State.active and reloaded.Activate ~= reloaded_activate, "reload discards previous class ownership")
     expect(f.Lifecycle.Disable("after reload") and reloaded.Activate == reloaded_activate,
         "reload restores the rebuilt class, not a stale original")
+end
+
+local MOD_FILES = { "fp_version", "fp_config", "fp_debug", "fp_localization", "fp_state",
+    "fp_validation", "fp_construction_rules", "fp_options", "fp_lifecycle", "FlexiblePassages" }
+
+-- Options > Mods > Flexible Passages toggle (account storage, never in saves).
+do
+    local env = environment()
+    local rebuilt = { Activate = function() return "vanilla" end, UpdateCursor = function() end,
+        UpdateVisuals = function() end }
+    local vanilla_activate = rebuilt.Activate
+    env.GridConstructionController = rebuilt
+    env.HexGetNearestCenter = function(pt) return pt end
+    -- Mod code cannot see AccountStorage (ModEnvBlacklist); it reads the engine accessor.
+    env.AccountStorage = { Options = {} }
+    env.GetAccountStorageOptionValue = function(id) return env.AccountStorage.Options[id] end
+    for _, file in ipairs(MOD_FILES) do load(env, file) end
+    local f = env.FlexiblePassages
+    local id = f.Config.OPTION_ENABLED_ID
+    expect(f.Options.IsFeatureEnabled() == true, "missing account option uses the enabled default")
+    env.OnMsg.ClassesBuilt()
+    expect(f.State.active and rebuilt.Activate ~= vanilla_activate, "enabled option installs passage hooks")
+    env.AccountStorage.Options[id] = false
+    env.OnMsg.GameOptionsChanged("Gameplay")
+    expect(f.State.active, "applying another options category leaves passage hooks alone")
+    env.OnMsg.GameOptionsChanged("FlexiblePassages")
+    expect(not f.State.active and rebuilt.Activate == vanilla_activate,
+        "turning the option off restores vanilla passage construction")
+    env.OnMsg.ClassesBuilt()
+    env.OnMsg.LoadGame()
+    expect(not f.State.active and rebuilt.Activate == vanilla_activate, "a disabled option survives class rebuilds and loads")
+    env.AccountStorage.Options[id] = nil
+    env.OnMsg.GameOptionsChanged("FlexiblePassages")
+    expect(f.State.active and rebuilt.Activate ~= vanilla_activate, "turning the option back on reinstalls hooks")
+    f.Config.ENABLE_OPTIONS_MENU = false
+    env.AccountStorage.Options[id] = false
+    expect(f.Options.IsFeatureEnabled() == true, "without the options menu a stale account value is ignored")
+end
+
+-- Only the newest enabled copy (local, Steam or Paradox) installs anything.
+do
+    local function copy_env(this, loaded)
+        local env = environment()
+        env.CurrentModDef = this
+        env.ModsLoaded = loaded
+        env.GridConstructionController = { Activate = function() end, UpdateCursor = function() end,
+            UpdateVisuals = function() end }
+        env.HexGetNearestCenter = function(pt) return pt end
+        for _, file in ipairs(MOD_FILES) do load(env, file) end
+        return env
+    end
+    local older = { id = "FlexiblePassages", version = 14, source = "steam" }
+    local newer = { id = "FlexiblePassages", version = 15, source = "appdata" }
+    local other = { id = "CopyAndPaste", version = 99, source = "steam" }
+    local loaded = { older, other, newer }
+    local stale = copy_env(older, loaded)
+    expect(stale.FlexiblePassagesActive == false and stale.FlexiblePassages == nil,
+        "an older enabled copy defines nothing")
+    expect(next(stale.OnMsg) == nil, "an older enabled copy registers no message handlers")
+    local current = copy_env(newer, loaded)
+    expect(current.FlexiblePassagesActive == true and current.FlexiblePassages.Version.METADATA_VERSION == 15,
+        "the newest enabled copy runs")
+    expect(#current.FlexiblePassages.Version.IGNORED_COPIES == 1, "the ignored copy is recorded for diagnostics")
 end
 
 print("PASS: " .. checks .. " compatibility regression checks")

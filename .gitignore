@@ -8,3 +8,4 @@ tmp/
 *.log
 *.luac
 __pycache__/
+.harness/

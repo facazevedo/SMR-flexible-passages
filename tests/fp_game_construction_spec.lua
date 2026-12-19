@@ -36,8 +36,8 @@ env._G = env
 env.print = function(message) env.logs[#env.logs + 1] = message end
 local source_path = debug.getinfo(1, "S").source:sub(2):gsub("\\", "/")
 local root = require_value(source_path:match("^(.*)tests/[^/]+$"), "Cannot locate the repository root")
-for _, file in ipairs({ "fp_version", "fp_config", "fp_debug", "fp_state",
-    "fp_validation", "fp_construction_rules", "fp_lifecycle", "FlexiblePassages" }) do
+for _, file in ipairs({ "fp_version", "fp_config", "fp_debug", "fp_localization", "fp_state",
+    "fp_validation", "fp_construction_rules", "fp_options", "fp_lifecycle", "FlexiblePassages" }) do
     local chunk, err = loadfile(root .. "Code/" .. file .. ".lua", "t", env)
     require_value(chunk, err)()
 end

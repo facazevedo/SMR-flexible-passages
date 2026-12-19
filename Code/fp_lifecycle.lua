@@ -1,4 +1,5 @@
 -- Flexible Passages -- high-level enable/disable flow.
+if rawget(_G, "FlexiblePassagesActive") == false then return end -- a newer enabled copy runs instead (fp_version.lua)
 
 local FlexiblePassages = rawget(_G, "FlexiblePassages")
 if type(FlexiblePassages) ~= "table" then
@@ -45,6 +46,10 @@ function Lifecycle.Enable(reason)
 	local st = State()
 	if FlexiblePassages.Config.ENABLE_FLEXIBLE_PASSAGE_CONSTRUCTION ~= true then
 		return Lifecycle.Disable(reason or "feature_disabled")
+	end
+	local options = FlexiblePassages.Options
+	if options ~= nil and type(options.IsFeatureEnabled) == "function" and options.IsFeatureEnabled() ~= true then
+		return Lifecycle.Disable(reason or "option_disabled")
 	end
 	if st.active == true then
 		return Lifecycle.ApplyModBehavior(reason or "enable_already_active")

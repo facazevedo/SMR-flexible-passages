@@ -40,8 +40,8 @@ local function fixture()
             self.preview_point = pt
         end,
     }
-    for _, file in ipairs({ "fp_version", "fp_config", "fp_debug", "fp_state",
-        "fp_validation", "fp_construction_rules", "fp_lifecycle", "FlexiblePassages" }) do
+    for _, file in ipairs({ "fp_version", "fp_config", "fp_debug", "fp_localization", "fp_state",
+        "fp_validation", "fp_construction_rules", "fp_options", "fp_lifecycle", "FlexiblePassages" }) do
         assert(loadfile("Code/" .. file .. ".lua", "t", env))()
     end
     env.OnMsg.ClassesBuilt()

@@ -1,4 +1,5 @@
 -- Flexible Passages -- centralized debug logging.
+if rawget(_G, "FlexiblePassagesActive") == false then return end -- a newer enabled copy runs instead (fp_version.lua)
 
 local FlexiblePassages = rawget(_G, "FlexiblePassages")
 if type(FlexiblePassages) ~= "table" then
