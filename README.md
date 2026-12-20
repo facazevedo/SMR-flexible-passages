@@ -7,7 +7,9 @@ objects, and reserved space.
 
 ## Install
 
-Copy `metadata.lua`, `items.lua`, `Code/`, `Localization/` and `Images/` into:
+Copy `metadata.lua`, `items.lua`, `Code/`, `Localization/` and
+`Images/final_composed.jpg` (the preview image; the other images are
+repository artwork only) into:
 
 ```text
 %AppData%\Surviving Mars Relaunched\Mods\flexible-passages
