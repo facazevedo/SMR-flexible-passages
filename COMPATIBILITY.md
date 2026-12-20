@@ -2,7 +2,13 @@
 
 ## December 19 update: game 1.2.1, DLCs, Options and translations
 
-Metadata version **15**, runtime **1.1.0**.
+Metadata version **15**, runtime **1.1.0**, published on December 19 with
+the game's mod-editor upload, keeping the descriptions already on both sites:
+
+- **Paradox Mods:** package version 15, Paradox upload version 3.
+- **Steam Workshop:** package version 16, because the editor saves the mod
+  after a Paradox upload and adds 1 to `version`. Only `version`,
+  `METADATA_VERSION` and the editor's bookkeeping fields differ from 15.
 
 ### Published copies
 

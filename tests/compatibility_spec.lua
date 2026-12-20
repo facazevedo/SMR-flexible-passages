@@ -130,7 +130,7 @@ do
         "an older enabled copy defines nothing")
     expect(next(stale.OnMsg) == nil, "an older enabled copy registers no message handlers")
     local current = copy_env(newer, loaded)
-    expect(current.FlexiblePassagesActive == true and current.FlexiblePassages.Version.METADATA_VERSION == 15,
+    expect(current.FlexiblePassagesActive == true and current.FlexiblePassages.Version.METADATA_VERSION == 16,
         "the newest enabled copy runs")
     expect(#current.FlexiblePassages.Version.IGNORED_COPIES == 1, "the ignored copy is recorded for diagnostics")
 end
