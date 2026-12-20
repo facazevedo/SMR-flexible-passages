@@ -9,7 +9,11 @@ the game's mod-editor upload, keeping the descriptions already on both sites:
 - **Steam Workshop:** package version 16, because the editor saves the mod
   after a Paradox upload and adds 1 to `version`. Only `version`,
   `METADATA_VERSION` and the editor's bookkeeping fields differ from 15.
-
+- **Republished the same day** so that Paradox shows a plain version number:
+  package version 16 on Paradox (upload version 4, label "16"), and package
+  version 17 on Steam. The game's uploader would otherwise send
+  "major.minor-revision", for example "0.00-015". The code is unchanged
+  apart from `METADATA_VERSION`.
 ### Published copies
 
 Before this update the repository (v14) was compared with the published copies:

@@ -39,7 +39,7 @@ it remain as ordinary passages.
 
 ## Version and compatibility
 
-Current release: metadata version **16**, runtime **1.1.0**, for
+Current release: metadata version **17**, runtime **1.1.0**, for
 Surviving Mars Relaunched **1.2.1** (Lua revision 413407) on Windows, with
 Machine Utopia, Feeding the Future and Interplanetary Codex.
 [COMPATIBILITY.md](COMPATIBILITY.md) records the scope of those checks.
